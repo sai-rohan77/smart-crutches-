@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Assistive Crutches - Telemetry Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        :root {
+            --primary: #0066FF;
+            --primary-light: #4D94FF;
+            --primary-surface: rgba(0, 102, 255, 0.15);
+            --secondary: #00D084;
+            --secondary-light: #5CFFB1;
+            --secondary-surface: rgba(0, 208, 132, 0.15);
+            --emergency: #FF3B30;
+            --emergency-surface: rgba(255, 59, 48, 0.15);
+            --warning: #FF9500;
+            --warning-surface: rgba(255, 149, 0, 0.15);
+            --success: #34C759;
+            --success-surface: rgba(52, 199, 89, 0.15);
+            
+            --bg-dark: #0A0E1A;
+            --surface-dark: #141829;
+            --card-dark: rgba(28, 32, 57, 0.6);
+            --text-dark: #E8EAF0;
+            --text-muted-dark: #9CA3AF;
+            --border-dark: rgba(255, 255, 255, 0.08);
+            
+            --bg-light: #F5F7FA;
+            --surface-light: #FFFFFF;
+            --card-light: rgba(255, 255, 255, 0.8);
+            --text-light: #1A1A2E;
+            --text-muted-light: #6B7280;
+            --border-light: rgba(0, 0, 0, 0.06);
+            
+            --glass-blur: 16px;
+        }
+
+        body.dark-mode {
+            --bg: var(--bg-dark);
+            --surface: var(--surface-dark);
+            --card-bg: var(--card-dark);
+            --text: var(--text-dark);
+            --text-muted: var(--text-muted-dark);
+            --border: var(--border-dark);
+            --card-shadow: rgba(0, 0, 0, 0.5);
+            --glass-glow: rgba(0, 102, 255, 0.05);
+        }
+
+        body.light-mode {
+            --bg: var(--bg-light);
+            --surface: var(--surface-light);
+            --card-bg: var(--card-light);
+            --text: var(--text-light);
+            --text-muted: var(--text-muted-light);
+            --border: var(--border-light);
+            --card-shadow: rgba(0, 0, 0, 0.05);
+            --glass-glow: rgba(0, 102, 255, 0.02);
+        }
+
+        body.high-contrast {
+            --bg: #000000;
+            --surface: #121212;
+            --card-bg: #1A1A1A;
+            --text: #FFFFFF;
+            --text-muted: #DDDDDD;
+            --border: #FFFFFF;
+            --primary: #66B3FF;
+            --secondary: #00FFB0;
+            --emergency: #FF5555;
+            --warning: #FFAA00;
+            --success: #55FF55;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ── Header / Navigation ────────────────────────────────────── */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            border-bottom: 1px solid var(--border);
+            background-color: rgba(var(--bg), 0.5);
+            backdrop-filter: blur(var(--glass-blur));
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            color: var(--primary);
+            animation: pulse-glow 2s infinite alternate;
+        }
+
+        .logo-text h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-icon {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .demo-mode-badge {
+            background: var(--warning-surface);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            animation: pulse-orange 1.5s infinite;
+        }
+
+        /* ── Layout Grid ────────────────────────────────────────────── */
+        main {
+            flex: 1;
+            padding: 30px 40px;
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+        }
+
+        /* ── Sidebar (Control & Status Panel) ────────────────────────── */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 8px 32px var(--card-shadow);
+            backdrop-filter: blur(var(--glass-blur));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: transparent;
+        }
+
+        .card.primary-edge::before { background: var(--primary); }
+        .card.secondary-edge::before { background: var(--secondary); }
+        .card.emergency-edge::before { background: var(--emergency); }
+        .card.warning-edge::before { background: var(--warning); }
+        .card.success-edge::before { background: var(--success); }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text);
+        }
+
+        .card-title span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .status-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .status-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-val {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-badge.success { background: var(--success-surface); color: var(--success); }
+        .status-badge.warning { background: var(--warning-surface); color: var(--warning); }
+        .status-badge.danger { background: var(--emergency-surface); color: var(--emergency); }
+        .status-badge.primary { background: var(--primary-surface); color: var(--primary); }
+
+        /* ── Circular Battery Ring ──────────────────────────────────── */
+        .battery-ring-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .battery-ring-svg {
+            transform: rotate(-90deg);
+        }
+
+        .battery-ring-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 8;
+        }
+
+        .battery-ring-progress {
+            fill: none;
+            stroke: var(--success);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 50; /* Dynamically set */
+            transition: stroke-dashoffset 0.8s ease;
+        }
+
+        .battery-text {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .battery-percent {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--success);
+        }
+
+        .battery-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* ── Main Content Tabs ──────────────────────────────────────── */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .tab-content.active {
+            display: grid;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* ── SOS Screen Overlay & Button ────────────────────────────── */
+        .sos-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        .sos-btn {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--emergency) 0%, #D32F2F 100%);
+            color: white;
+            border: 8px solid rgba(255, 59, 48, 0.2);
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px rgba(255, 59, 48, 0.6);
+            position: relative;
+            animation: pulse-sos 2s infinite;
+            outline: none;
+        }
+
+        .sos-btn:active {
+            transform: scale(0.95);
+        }
+
+        .sos-btn span {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .sos-status-label {
+            margin-top: 30px;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .sos-subtext {
+            color: var(--text-muted);
+            margin-top: 10px;
+            font-size: 14px;
+            max-width: 400px;
+        }
+
+        /* Full Screen Flashing Siren Overlay */
+        .siren-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 0, 0, 0.25);
+            z-index: 1000;
+            pointer-events: none;
+            animation: flash-red 0.5s infinite alternate;
+        }
+
+        /* ── Radar Scanner ─────────────────────────────────────────── */
+        .radar-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .radar-canvas-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+        }
+
+        #radarCanvas {
+            background: #0A140F;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            box-shadow: 0 0 30px rgba(0, 208, 132, 0.3);
+        }
+
+        .radar-hud-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            border-radius: 50%;
+            box-shadow: inset 0 0 40px rgba(0, 208, 132, 0.2);
+        }
+
+        .obstacle-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .obstacle-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .obstacle-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .obstacle-icon {
+            font-size: 24px;
+            padding: 8px;
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .obstacle-details h4 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .obstacle-details p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ── Health & ECG ───────────────────────────────────────────── */
+        .ecg-container {
+            width: 100%;
+            height: 160px;
+            background: #0A0F1D;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            position: relative;
+        }
+
+        #ecgCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .health-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .health-stat-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .health-stat-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .health-stat-box.heart .health-stat-icon { color: var(--emergency); animation: heartbeat 1s infinite alternate; }
+        .health-stat-box.spo2 .health-stat-icon { color: var(--primary); }
+        .health-stat-box.temp .health-stat-icon { color: var(--warning); }
+
+        .health-stat-value {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .health-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* ── Map ────────────────────────────────────────────────────── */
+        .map-wrapper {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            height: 350px;
+        }
+
+        #mapCanvas {
+            background: #18191B;
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-hud {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(20, 24, 41, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .map-hud-loc {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .destination-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .dest-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .dest-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-surface);
+        }
+
+        .dest-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ── Energy dashboard ──────────────────────────────────────── */
+        .energy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .energy-subcard {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .energy-value-large {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 10px 0 4px 0;
+        }
+
+        .energy-value-large.solar { color: var(--warning); }
+        .energy-value-large.piezo { color: var(--secondary); }
+
+        .consumption-bar-container {
+            margin-top: 14px;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            background: var(--border);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--primary);
+        }
+
+        /* ── Demo Mode Scenarios Panel ──────────────────────────────── */
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .scenario-card {
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            cursor: pointer;
+        }
+
+        .scenario-card:hover {
+            border-color: var(--primary);
+            background: var(--glass-glow);
+        }
+
+        .scenario-title {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scenario-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .scenario-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            align-self: flex-start;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ── Audio Assist / Voice Output Indicator ─────────────────── */
+        .voice-output-bar {
+            display: none;
+            background: var(--primary-surface);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 12px;
+            padding: 14px 20px;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            animation: slideInDown 0.3s ease;
+        }
+
+        /* ── Medicine Reminder timelines ───────────────────────────── */
+        .medicine-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .med-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .med-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .med-time-badge {
+            background: var(--primary-surface);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .med-details h4 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .med-details p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ── Quick Controls ────────────────────────────────────────── */
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .control-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .control-btn.active {
+            background: var(--primary-surface);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* ── Fall Counter Dialog ────────────────────────────────────── */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background: var(--surface);
+            border: 2px solid var(--emergency);
+            border-radius: 28px;
+            width: 90%;
+            max-width: 450px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-title {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--emergency);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .countdown-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 6px solid var(--border);
+            border-top-color: var(--emergency);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px auto;
+            font-size: 56px;
+            font-weight: 900;
+            color: var(--emergency);
+            animation: spin-border 1s linear infinite, scale-pulse 1s infinite alternate;
+        }
+
+        .modal-btn-row {
+            display: flex;
+            gap: 16px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        .modal-btn.safe {
+            background: var(--success);
+            color: white;
+        }
+
+        .modal-btn.help {
+            background: var(--emergency);
+            color: white;
+        }
+
+        /* ── Animations ────────────────────────────────────────────── */
+        @keyframes pulse-glow {
+            from { text-shadow: 0 0 10px rgba(0, 102, 255, 0.2); }
+            to { text-shadow: 0 0 20px rgba(0, 102, 255, 0.6); }
+        }
+
+        @keyframes pulse-orange {
+            0% { box-shadow: 0 0 0 0 rgba(255, 149, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 149, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 149, 0, 0); }
+        }
+
+        @keyframes pulse-sos {
+            0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.6); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 59, 48, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            20% { transform: scale(1.15); }
+            40% { transform: scale(1.05); }
+            60% { transform: scale(1.2); }
+            80% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes flash-red {
+            from { background: rgba(255, 0, 0, 0.05); }
+            to { background: rgba(255, 0, 0, 0.25); }
+        }
+
+        @keyframes spin-border {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes scale-pulse {
+            from { transform: scale(0.95); }
+            to { transform: scale(1.05); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* ── Responsive Layout ──────────────────────────────────────── */
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .sidebar > * {
+                flex: 1;
+                min-width: 280px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 16px 20px;
+                flex-direction: column;
+                gap: 16px;
+            }
+            main {
+                padding: 20px;
+            }
+            .tab-content {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <!-- Siren overlay when SOS triggers -->
+    <div class="siren-overlay" id="sirenOverlay"></div>
+
+    <!-- Fall Countdown Modal -->
+    <div class="modal" id="fallModal">
+        <div class="modal-card">
+            <h2 class="modal-title" id="modalFallDetected">FALL DETECTED</h2>
+            <p class="modal-desc" id="modalFallSub">Are you okay? An emergency SOS will trigger in:</p>
+            <div class="countdown-circle" id="countdownCircle">10</div>
+            <div class="modal-btn-row">
+                <button class="modal-btn safe" id="btnIamSafe" onclick="cancelFall()">I AM SAFE</button>
+                <button class="modal-btn help" id="btnNeedHelp" onclick="triggerSOS()">NEED HELP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header bar -->
+    <header>
+        <div class="logo-container">
+            <span class="material-symbols-rounded logo-icon">medical_services</span>
+            <div class="logo-text">
+                <h1 id="appTitle">Smart Crutches</h1>
+                <p id="appSubtitle">Science Fair Interactive Companion</p>
+            </div>
+        </div>
+        
+        <nav>
+            <button class="nav-btn active" onclick="switchTab('dashboard', this)">
+                <span class="material-symbols-rounded">dashboard</span>
+                <span class="tab-label" id="tabHome">Dashboard</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('navigation', this)">
+                <span class="material-symbols-rounded">navigation</span>
+                <span class="tab-label" id="tabNav">Navigation</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('safety', this)">
+                <span class="material-symbols-rounded">security</span>
+                <span class="tab-label" id="tabSafety">Safety</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('health', this)">
+                <span class="material-symbols-rounded">favorite</span>
+                <span class="tab-label" id="tabHealth">Health</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('energy', this)">
+                <span class="material-symbols-rounded">bolt</span>
+                <span class="tab-label" id="tabEnergy">Energy</span>
+            </button>
+        </nav>
+
+        <div class="header-controls">
+            <div class="demo-mode-badge" onclick="toggleDemoMode()" id="demoBadge">
+                <span class="material-symbols-rounded">trophy</span>
+                <span id="txtDemoMode">Demo Mode: Off</span>
+            </div>
+            
+            <button class="btn-icon" onclick="toggleLanguage()" title="Switch Language">
+                <span class="material-symbols-rounded">translate</span>
+            </button>
+            
+            <button class="btn-icon" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                <span class="material-symbols-rounded" id="themeIcon">light_mode</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main>
+        
+        <!-- Sidebar: Hardware Connectivity & Quick Actions -->
+        <div class="sidebar">
+            
+            <!-- Crutch Connection Status -->
+            <div class="card primary-edge">
+                <div class="card-title">
+                    <span id="titleCrutchStatus">
+                        <span class="material-symbols-rounded">bluetooth</span> Smart Crutch Status
+                    </span>
+                    <span class="status-badge success" id="valConnection">Connected</span>
+                </div>
+                
+                <!-- Circular battery ring -->
+                <div class="battery-ring-container">
+                    <svg class="battery-ring-svg" width="100" height="100">
+                        <circle class="battery-ring-bg" cx="50" cy="50" r="40" />
+                        <circle class="battery-ring-progress" id="batteryArc" cx="50" cy="50" r="40" />
+                    </svg>
+                    <div class="battery-text">
+                        <span class="battery-percent" id="valBatteryPercent">78%</span>
+                        <span class="battery-label" id="lblBattery">Battery</span>
+                    </div>
+                </div>
+
+                <div class="status-row">
+                    <span class="status-label">
+                        <span class="material-symbols-rounded">palette</span> LED Status Color
+                    </span>
+                    <span class="status-val status-badge success" id="valLedColor" style="background: var(--success-surface); color: var(--success)">Green (Normal)</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">
+                        <span class="material-symbols-rounded">sensors</span> Sensor Telemetry
+                    </span>
+                    <span class="status-val status-badge success" id="valSensor">Active</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">
+                        <span class="material-symbols-rounded">my_location</span> GPS Status
+                    </span>
+                    <span class="status-val status-badge primary" id="valGPS">Fixed</span>
+                </div>
+            </div>
+
+            <!-- Profile Overview Card -->
+            <div class="card secondary-edge">
+                <div class="card-title">
+                    <span id="titleProfileOverview">
+                        <span class="material-symbols-rounded">account_circle</span> Patient Profile
+                    </span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Name</span>
+                    <span class="status-val" id="profName">Rajashekar</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Age</span>
+                    <span class="status-val" id="profAge">15 Years</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Blood Group</span>
+                    <span class="status-val" id="profBlood">O+</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Emergency Contact</span>
+                    <span class="status-val" id="profEmergency">Father (+91 98765 43210)</span>
+                </div>
+            </div>
+
+            <!-- Hardware Controls Simulation -->
+            <div class="card warning-edge">
+                <div class="card-title">
+                    <span id="titleHardwareControls">
+                        <span class="material-symbols-rounded">tune</span> Hardware Controls
+                    </span>
+                </div>
+                <div class="control-grid">
+                    <button class="control-btn" id="btnToggleLight" onclick="toggleHardwareLight()">
+                        <span class="material-symbols-rounded" id="lightIcon">lightbulb</span> LED Light
+                    </button>
+                    <button class="control-btn active" id="btnToggleAutoLight" onclick="toggleAutoLight()">
+                        <span class="material-symbols-rounded">brightness_auto</span> Auto-Mode
+                    </button>
+                    <button class="control-btn active" id="btnToggleAntiTheft" onclick="toggleAntiTheft()">
+                        <span class="material-symbols-rounded">lock</span> Anti-Theft
+                    </button>
+                    <button class="control-btn" id="btnFindCrutch" onclick="simulateFindCrutch()">
+                        <span class="material-symbols-rounded">hearing</span> Find My Crutch
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Main Dashboard Tabs -->
+        <div class="content-area">
+            
+            <!-- Voice instruction announcement banner -->
+            <div class="voice-output-bar" id="voiceAnnounceBar">
+                <span class="material-symbols-rounded">volume_up</span>
+                <span id="voiceText">Voice message goes here</span>
+            </div>
+
+            <!-- ── TAB: DASHBOARD ──────────────────────────────────────── -->
+            <div class="tab-content active" id="dashboard-tab">
+                
+                <!-- Quick stats -->
+                <div class="card primary-edge">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">directions_walk</span> Daily Activity (Smart Crutch Steps)</span>
+                        <span class="status-badge success">Goal 60%</span>
+                    </div>
+                    <div style="display: flex; gap: 20px; align-items: center; justify-content: space-around; flex-wrap: wrap;">
+                        <div style="text-align: center;">
+                            <div class="energy-value-large" id="lblSteps">3,245</div>
+                            <div class="health-stat-label">Steps Taken</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div class="energy-value-large solar" id="lblDistance">2.1 km</div>
+                            <div class="health-stat-label">Distance Walked</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div class="energy-value-large piezo" id="lblCalories">156 kcal</div>
+                            <div class="health-stat-label">Energy Burned</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Contact Quick Access -->
+                <div class="card emergency-edge">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">emergency</span> Emergency Action</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 120px;">
+                        <button id="btnDashboardSos" class="modal-btn help" style="width: 100%; padding: 18px; border-radius: 12px; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; transition: background-color 0.3s;" onclick="toggleSos()">
+                            <span class="material-symbols-rounded">emergency</span> TRIGGER IMMEDIATE SOS
+                        </button>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px; text-align: center;">
+                            Offline mode: loud siren & LED flash. Online: calls caretakers & sends GPS coordinates.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Science Fair Demo Scenarios -->
+                <div class="card full-width primary-edge">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">trophy</span> Science Fair Demonstration Scenarios</span>
+                        <span class="status-badge warning">Interactive Simulation</span>
+                    </div>
+                    <div class="scenario-grid">
+                        <div class="scenario-card" onclick="runScenario(1)">
+                            <div>
+                                <div class="scenario-title">
+                                    <span class="material-symbols-rounded">radar</span> Obstacle Ahead
+                                </div>
+                                <div class="scenario-desc">Simulate a high-speed vehicle closing in. Watch the radar light up and fire short/continuous warning vibration pulses.</div>
+                            </div>
+                            <button class="scenario-btn">Run Scenario 1</button>
+                        </div>
+                        <div class="scenario-card" onclick="runScenario(2)">
+                            <div>
+                                <div class="scenario-title">
+                                    <span class="material-symbols-rounded">personal_injury</span> Sudden Fall Event
+                                </div>
+                                <div class="scenario-desc">Trigger the built-in accelerometer threshold. Starts a critical 10s warning countdown before blasting the emergency siren.</div>
+                            </div>
+                            <button class="scenario-btn">Run Scenario 2</button>
+                        </div>
+                        <div class="scenario-card" onclick="runScenario(3)">
+                            <div>
+                                <div class="scenario-title">
+                                    <span class="material-symbols-rounded">battery_low</span> Low Crutch Battery
+                                </div>
+                                <div class="scenario-desc">Force crutch battery down to 10%. See the LED indicator color switch to yellow, and power-saving controls kick in.</div>
+                            </div>
+                            <button class="scenario-btn">Run Scenario 3</button>
+                        </div>
+                        <div class="scenario-card" onclick="runScenario(4)">
+                            <div>
+                                <div class="scenario-title">
+                                    <span class="material-symbols-rounded">gavel</span> Emergency SOS Call
+                                </div>
+                                <div class="scenario-desc">Simulate a direct emergency button press. Initiates online sirens, flashing LED signals, and Caretaker calls.</div>
+                            </div>
+                            <button class="scenario-btn">Run Scenario 4</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── TAB: NAVIGATION ────────────────────────────────────── -->
+            <div class="tab-content" id="navigation-tab">
+                
+                <!-- AI Obstacle Radar -->
+                <div class="card secondary-edge radar-box">
+                    <div class="card-title" style="width: 100%;">
+                        <span><span class="material-symbols-rounded">radar</span> Smart AI Detection Radar</span>
+                        <span class="status-badge success">Live Scan</span>
+                    </div>
+                    <div class="radar-canvas-container">
+                        <canvas id="radarCanvas" width="320" height="320"></canvas>
+                        <div class="radar-hud-overlay"></div>
+                    </div>
+                    
+                    <div class="obstacle-list" id="obstacleContainer">
+                        <!-- Dynamically filled -->
+                    </div>
+                </div>
+
+                <!-- Simulated Map -->
+                <div class="card primary-edge" style="display: flex; flex-direction: column;">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">map</span> Live Location Tracker</span>
+                        <span class="status-badge primary">GPS Fixed</span>
+                    </div>
+                    
+                    <div class="map-wrapper">
+                        <canvas id="mapCanvas"></canvas>
+                        <div class="map-hud">
+                            <div class="map-hud-loc">
+                                <span class="material-symbols-rounded" style="color: var(--primary);">location_on</span>
+                                <span id="mapLocLabel">Rajashekar (Current Location)</span>
+                            </div>
+                            <span class="status-badge success">Safe Zone</span>
+                        </div>
+                    </div>
+
+                    <div class="destination-grid">
+                        <button class="dest-btn active" onclick="navigateTo('Current Location', this)">
+                            <span class="material-symbols-rounded">my_location</span> Current
+                        </button>
+                        <button class="dest-btn" onclick="navigateTo('Home', this)">
+                            <span class="material-symbols-rounded">home</span> Home
+                        </button>
+                        <button class="dest-btn" onclick="navigateTo('Hospital', this)">
+                            <span class="material-symbols-rounded">local_hospital</span> Hospital
+                        </button>
+                        <button class="dest-btn" onclick="navigateTo('Bus Stop', this)">
+                            <span class="material-symbols-rounded">directions_bus</span> Bus Stop
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── TAB: SAFETY ────────────────────────────────────────── -->
+            <div class="tab-content" id="safety-tab">
+                
+                <!-- SOS Pulse Controls -->
+                <div class="card emergency-edge">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">sos</span> Pulse Siren Alert</span>
+                        <span class="status-badge danger" id="sosStatusBadge">Inactive</span>
+                    </div>
+                    <div class="sos-container">
+                        <button class="sos-btn" onclick="toggleSos()">
+                            SOS
+                            <span id="btnSosSub">PRESS</span>
+                        </button>
+                        <div class="sos-status-label" id="sosStatusText">SYSTEM ACTIVE</div>
+                        <div class="sos-subtext" id="sosDescText">Press to alert your caretakers and sound the emergency siren. Press the green "I AM SAFE" button if triggered accidentally.</div>
+                    </div>
+                </div>
+
+                <!-- Anti-Theft and Fall Statuses -->
+                <div class="card primary-edge">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">gshield</span> Safety System Diagnostics</span>
+                    </div>
+                    
+                    <div class="status-row">
+                        <div class="status-label">
+                            <span class="material-symbols-rounded">personal_injury</span> Fall Sensor Status
+                        </div>
+                        <span class="status-val status-badge success">Monitoring</span>
+                    </div>
+                    
+                    <div class="status-row">
+                        <div class="status-label">
+                            <span class="material-symbols-rounded">lock</span> Anti-Theft Arming
+                        </div>
+                        <span class="status-val status-badge warning" id="txtAntiTheftState">Armed</span>
+                    </div>
+
+                    <div class="status-row">
+                        <div class="status-label">
+                            <span class="material-symbols-rounded">warning</span> Siren Sound System
+                        </div>
+                        <span class="status-val status-badge success">Ready</span>
+                    </div>
+
+                    <div style="margin-top: 30px;">
+                        <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px;">Simulate Safety Hardware Events</h4>
+                        <div style="display: flex; gap: 12px;">
+                            <button class="modal-btn help" style="padding: 12px; font-size: 13px;" onclick="simulateFallEvent()">Simulate Fall</button>
+                            <button class="modal-btn warning" style="padding: 12px; font-size: 13px; color: white;" onclick="simulateTheftEvent()">Simulate Theft Movement</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── TAB: HEALTH ────────────────────────────────────────── -->
+            <div class="tab-content" id="health-tab">
+                
+                <!-- ECG waveform view -->
+                <div class="card full-width primary-edge">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">ecg</span> Real-time Heart ECG Stream</span>
+                        <span class="status-badge danger">Telemetry Stream</span>
+                    </div>
+                    <div class="ecg-container">
+                        <canvas id="ecgCanvas"></canvas>
+                    </div>
+                    
+                    <div class="health-grid">
+                        <div class="health-stat-box heart">
+                            <div class="health-stat-icon">favorite</div>
+                            <div class="health-stat-value" id="valHeartRate">72 BPM</div>
+                            <div class="health-stat-label">Heart Rate</div>
+                        </div>
+                        <div class="health-stat-box spo2">
+                            <div class="health-stat-icon">opacity</div>
+                            <div class="health-stat-value" id="valSpO2">98%</div>
+                            <div class="health-stat-label">SpO2 Level</div>
+                        </div>
+                        <div class="health-stat-box temp">
+                            <div class="health-stat-icon">thermostat</div>
+                            <div class="health-stat-value" id="valTemp">36.6 °C</div>
+                            <div class="health-stat-label">Body Temp</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medicine Reminders -->
+                <div class="card full-width secondary-edge">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">medical_information</span> Daily Medicine Reminders</span>
+                        <span class="status-badge primary">Offline Schedules</span>
+                    </div>
+                    <div class="medicine-list">
+                        <div class="med-item">
+                            <div class="med-info">
+                                <span class="med-time-badge">08:00 AM</span>
+                                <div class="med-details">
+                                    <h4>Vitamin D3</h4>
+                                    <p>1 tablet - Morning with breakfast</p>
+                                </div>
+                            </div>
+                            <span class="status-badge success">Taken</span>
+                        </div>
+                        <div class="med-item">
+                            <div class="med-info">
+                                <span class="med-time-badge">01:00 PM</span>
+                                <div class="med-details">
+                                    <h4>Calcium 500mg</h4>
+                                    <p>1 capsule - Post Lunch</p>
+                                </div>
+                            </div>
+                            <span class="status-badge warning" id="medCalciumStatus">Pending</span>
+                        </div>
+                        <div class="med-item">
+                            <div class="med-info">
+                                <span class="med-time-badge">08:00 PM</span>
+                                <div class="med-details">
+                                    <h4>Multivitamin</h4>
+                                    <p>1 capsule - After Dinner</p>
+                                </div>
+                            </div>
+                            <span class="status-badge warning">Pending</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── TAB: ENERGY ────────────────────────────────────────── -->
+            <div class="tab-content" id="energy-tab">
+                
+                <!-- Solar + Piezo generation -->
+                <div class="card full-width primary-edge">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">energy_savings_leaf</span> Energy Harvesting Statistics</span>
+                        <span class="status-badge success">Self-Charging Active</span>
+                    </div>
+                    <div class="energy-grid">
+                        <div class="energy-subcard">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="material-symbols-rounded" style="color: var(--warning); font-size: 28px;">wb_sunny</span>
+                                <h3 style="font-size: 15px; font-weight: 700;">Solar Charging</h3>
+                            </div>
+                            <div class="energy-value-large solar" id="lblSolarPower">350 mW</div>
+                            <div class="status-row">
+                                <span class="status-label">Solar Panel Efficiency</span>
+                                <span class="status-val" id="lblSolarEff">72.5%</span>
+                            </div>
+                            <div class="status-row">
+                                <span class="status-label">Energy Harvested Today</span>
+                                <span class="status-val">42.6 Wh</span>
+                            </div>
+                        </div>
+
+                        <div class="energy-subcard">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="material-symbols-rounded" style="color: var(--secondary); font-size: 28px;">footprint</span>
+                                <h3 style="font-size: 15px; font-weight: 700;">Piezoelectric Self-Charging</h3>
+                            </div>
+                            <div class="energy-value-large piezo" id="lblPiezoPower">12.5 V</div>
+                            <div class="status-row">
+                                <span class="status-label">Steps Count today</span>
+                                <span class="status-val" id="lblPiezoSteps">3,245</span>
+                            </div>
+                            <div class="status-row">
+                                <span class="status-label">Energy Harvested Today</span>
+                                <span class="status-val" id="lblPiezoEnergy">8.4 Wh</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Power Consumption Breakdown -->
+                <div class="card full-width warning-edge">
+                    <div class="card-title">
+                        <span><span class="material-symbols-rounded">monitoring</span> Power Consumption Breakdown</span>
+                        <span class="status-badge warning" id="lblPowerSave">Normal Mode</span>
+                    </div>
+                    <div class="consumption-bar-container">
+                        <div class="bar-label">
+                            <span>LED Lights (Night Mode safety illumination)</span>
+                            <span id="lblLedCons">35%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="fillLedCons" style="width: 35%; background: var(--primary);"></div>
+                        </div>
+                    </div>
+                    <div class="consumption-bar-container">
+                        <div class="bar-label">
+                            <span>Sensors (Fall detector, light sensor, obstacle detection)</span>
+                            <span>25%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 25%; background: var(--secondary);"></div>
+                        </div>
+                    </div>
+                    <div class="consumption-bar-container">
+                        <div class="bar-label">
+                            <span>GPS Tracker & Bluetooth Link</span>
+                            <span>20%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 20%; background: var(--warning);"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer style="padding: 20px 40px; border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
+        <span>Smart Crutches Companion v1.0.0</span>
+        <span>AI-Based Self-Powered Smart Assistive Crutches Project</span>
+    </footer>
+
+    <!-- Interactive JS logic -->
+    <script>
+        // Languages Dictionary
+        const langData = {
+            'en': {
+                'appTitle': 'Smart Crutches',
+                'appSubtitle': 'Science Fair Interactive Companion',
+                'tabHome': 'Dashboard',
+                'tabNav': 'Navigation',
+                'tabSafety': 'Safety',
+                'tabHealth': 'Health',
+                'tabEnergy': 'Energy',
+                'titleCrutchStatus': 'Smart Crutch Status',
+                'lblBattery': 'Battery',
+                'valConnection': 'Connected',
+                'titleProfileOverview': 'Patient Profile',
+                'titleHardwareControls': 'Hardware Controls',
+                'btnToggleLight': 'LED Light',
+                'btnToggleAutoLight': 'Auto-Mode',
+                'btnToggleAntiTheft': 'Anti-Theft',
+                'btnFindCrutch': 'Find My Crutch',
+                'modalFallDetected': 'FALL DETECTED',
+                'modalFallSub': 'Are you okay? An emergency SOS will trigger in:',
+                'btnIamSafe': 'I AM SAFE',
+                'btnNeedHelp': 'NEED HELP'
+            },
+            'te': {
+                'appTitle': 'స్మార్ట్ క్రచెస్',
+                'appSubtitle': 'సైన్స్ ఫెయిర్ ఇంటరాక్టివ్ కంపానియన్',
+                'tabHome': 'డాష్‌బోర్డ్',
+                'tabNav': 'నావిగేషన్',
+                'tabSafety': 'భద్రత',
+                'tabHealth': 'ఆరోగ్యం',
+                'tabEnergy': 'శక్తి',
+                'titleCrutchStatus': 'స్మార్ట్ క్రచ్ స్థితి',
+                'lblBattery': 'బ్యాటరీ',
+                'valConnection': 'కనెక్ట్ చేయబడింది',
+                'titleProfileOverview': 'రోగి ప్రొఫైల్',
+                'titleHardwareControls': 'హార్డ్‌వేర్ నియంత్రణలు',
+                'btnToggleLight': 'LED లైట్',
+                'btnToggleAutoLight': 'ఆటో మోడ్',
+                'btnToggleAntiTheft': 'యాంటీ థెఫ్ట్',
+                'btnFindCrutch': 'నా క్రచ్ కనుగొను',
+                'modalFallDetected': 'పతనం గుర్తించబడింది',
+                'modalFallSub': 'మీరు బాగున్నారా? అత్యవసర SOS దీనిలో ప్రారంభమవుతుంది:',
+                'btnIamSafe': 'నేను క్షేమంగా ఉన్నాను',
+                'btnNeedHelp': 'సహాయం కావాలి'
+            },
+            'hi': {
+                'appTitle': 'स्मार्ट बैसाखी',
+                'appSubtitle': 'विज्ञान मेला इंटरएक्टिव साथी',
+                'tabHome': 'डैशबोर्ड',
+                'tabNav': 'नेविगेशन',
+                'tabSafety': 'सुरक्षा',
+                'tabHealth': 'स्वास्थ्य',
+                'tabEnergy': 'ऊर्जा',
+                'titleCrutchStatus': 'स्मार्ट बैसाखी स्थिति',
+                'lblBattery': 'बैटरी',
+                'valConnection': 'कनेक्टेड',
+                'titleProfileOverview': 'रोगी प्रोफ़ाइल',
+                'titleHardwareControls': 'हार्डवेयर नियंत्रण',
+                'btnToggleLight': 'एलईडी लाइट',
+                'btnToggleAutoLight': 'ऑटो-मोड',
+                'btnToggleAntiTheft': 'एंटी-थेफ्ट',
+                'btnFindCrutch': 'बैसाखी खोजें',
+                'modalFallDetected': 'गिरावट का पता चला',
+                'modalFallSub': 'क्या आप ठीक हैं? आपातकालीन एसओएस शुरू होगा:',
+                'btnIamSafe': 'मैं ठीक हूँ',
+                'btnNeedHelp': 'मदद चाहिए'
+            }
+        };
+
+        let currentLang = 'en';
+        let isDarkMode = true;
+        let isHighContrast = false;
+        let demoMode = false;
+        
+        // Sim variables
+        let crutchBattery = 78;
+        let ledOn = false;
+        let autoLight = true;
+        let antiTheft = true;
+        let steps = 3245;
+        let hr = 72;
+        let spo2 = 98;
+        let temp = 36.6;
+        let fallCountdown = 10;
+        let fallInterval = null;
+        let sosActive = false;
+        let mapLocation = 'Current Location';
+
+        // Audio Assist Engine using Web Audio API for offline siren
+        let audioCtx = null;
+        let sirenOscillator = null;
+        let sirenInterval = null;
+
+        function startSirenSound() {
+            try {
+                if (sirenOscillator) {
+                    return; // Guard to prevent overlapping oscillators
+                }
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                
+                sirenOscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                sirenOscillator.type = 'sawtooth';
+                sirenOscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                
+                sirenOscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                sirenOscillator.start();
+                
+                let high = true;
+                sirenInterval = setInterval(() => {
+                    if (sirenOscillator) {
+                        sirenOscillator.frequency.exponentialRampToValueAtTime(
+                            high ? 1000 : 500, 
+                            audioCtx.currentTime + 0.3
+                        );
+                        high = !high;
+                    }
+                }, 300);
+            } catch (e) {
+                console.log("Audio contexts not supported/allowed yet: ", e);
+            }
+        }
+
+        function stopSirenSound() {
+            if (sirenOscillator) {
+                try {
+                    sirenOscillator.stop();
+                } catch(e) {}
+                sirenOscillator = null;
+            }
+            if (sirenInterval) {
+                clearInterval(sirenInterval);
+                sirenInterval = null;
+            }
+        }
+
+        // TTS synthesis simulation / voice announcements
+        function speak(text) {
+            // Display visual banner
+            const banner = document.getElementById('voiceAnnounceBar');
+            const bannerText = document.getElementById('voiceText');
+            bannerText.innerText = text;
+            banner.style.display = 'flex';
+            
+            // Auto hide after 4s
+            setTimeout(() => {
+                banner.style.display = 'none';
+            }, 4000);
+
+            // Trigger web SpeechSynthesis if supported
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                if (currentLang === 'te') utterance.lang = 'te-IN';
+                else if (currentLang === 'hi') utterance.lang = 'hi-IN';
+                else utterance.lang = 'en-US';
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Swtich Tab
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            el.classList.add('active');
+            document.getElementById(tabId + '-tab').classList.add('active');
+            
+            if (tabId === 'navigation') {
+                initRadarCanvas();
+                initMapCanvas();
+            } else if (tabId === 'health') {
+                initEcgCanvas();
+            }
+        }
+
+        // Toggle Language
+        function toggleLanguage() {
+            if (currentLang === 'en') currentLang = 'te';
+            else if (currentLang === 'te') currentLang = 'hi';
+            else currentLang = 'en';
+
+            updateLanguageTexts();
+            speak(currentLang === 'te' ? "భాష మార్చబడింది" : currentLang === 'hi' ? "भाषा बदल दी गई है" : "Language changed to English");
+        }
+
+        function updateLanguageTexts() {
+            const data = langData[currentLang];
+            for (const key in data) {
+                const el = document.getElementById(key);
+                if (el) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = data[key];
+                    } else {
+                        // find label child if it exists
+                        const labelSpan = el.querySelector('.tab-label');
+                        if (labelSpan) labelSpan.innerText = data[key];
+                        else el.innerText = data[key];
+                    }
+                }
+            }
+        }
+
+        // Toggle Theme
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            if (body.classList.contains('dark-mode')) {
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+                icon.innerText = 'dark_mode';
+                isDarkMode = false;
+            } else {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                icon.innerText = 'light_mode';
+                isDarkMode = true;
+            }
+        }
+
+        // Toggle Demo Mode
+        function toggleDemoMode() {
+            demoMode = !demoMode;
+            const badge = document.getElementById('demoBadge');
+            const txt = document.getElementById('txtDemoMode');
+            if (demoMode) {
+                badge.style.animation = 'pulse-orange 1s infinite';
+                badge.style.background = 'var(--warning)';
+                badge.style.color = 'white';
+                txt.innerText = 'Demo Mode: Active';
+                speak("Demo Mode enabled. Scenario simulation ready.");
+            } else {
+                badge.style.animation = 'none';
+                badge.style.background = 'var(--warning-surface)';
+                badge.style.color = 'var(--warning)';
+                txt.innerText = 'Demo Mode: Off';
+                speak("Demo Mode disabled.");
+                resetTelemetry();
+            }
+        }
+
+        // Reset Telemetry
+        function resetTelemetry() {
+            crutchBattery = 78;
+            updateBatteryArc(crutchBattery);
+            document.getElementById('valBatteryPercent').innerText = crutchBattery + "%";
+            document.getElementById('valLedColor').innerText = "Green (Normal)";
+            document.getElementById('valLedColor').style.background = "var(--success-surface)";
+            document.getElementById('valLedColor').style.color = "var(--success)";
+            
+            ledOn = false;
+            document.getElementById('btnToggleLight').classList.remove('active');
+            
+            stopSirenSound();
+            document.getElementById('sirenOverlay').style.display = 'none';
+            sosActive = false;
+            document.getElementById('sosStatusBadge').innerText = "Inactive";
+            document.getElementById('sosStatusBadge').className = "status-badge danger";
+            document.getElementById('sosStatusText').innerText = "SYSTEM ACTIVE";
+            document.getElementById('btnSosSub').innerText = "PRESS";
+            
+            const dashBtn = document.getElementById('btnDashboardSos');
+            if (dashBtn) {
+                dashBtn.innerHTML = '<span class="material-symbols-rounded">emergency</span> TRIGGER IMMEDIATE SOS';
+                dashBtn.style.backgroundColor = 'var(--emergency)';
+            }
+        }
+
+        // Update battery progress ring
+        function updateBatteryArc(percent) {
+            const arc = document.getElementById('batteryArc');
+            const circumference = 2 * Math.PI * 40; // r=40
+            const offset = circumference - (percent / 100 * circumference);
+            arc.style.strokeDashoffset = offset;
+            
+            const text = document.getElementById('valBatteryPercent');
+            text.innerText = percent + "%";
+            
+            if (percent > 50) {
+                arc.style.stroke = "var(--success)";
+                text.style.color = "var(--success)";
+            } else if (percent > 20) {
+                arc.style.stroke = "var(--warning)";
+                text.style.color = "var(--warning)";
+            } else {
+                arc.style.stroke = "var(--emergency)";
+                text.style.color = "var(--emergency)";
+            }
+        }
+
+        // Toggle hardware light
+        function toggleHardwareLight() {
+            ledOn = !ledOn;
+            const btn = document.getElementById('btnToggleLight');
+            if (ledOn) {
+                btn.classList.add('active');
+                document.getElementById('valLedColor').innerText = "Green (Light On)";
+                speak("Crutch light turned on");
+            } else {
+                btn.classList.remove('active');
+                document.getElementById('valLedColor').innerText = "Green (Normal)";
+                speak("Crutch light turned off");
+            }
+        }
+
+        function toggleAutoLight() {
+            autoLight = !autoLight;
+            document.getElementById('btnToggleAutoLight').classList.toggle('active');
+            speak("Auto light mode " + (autoLight ? "enabled" : "disabled"));
+        }
+
+        function toggleAntiTheft() {
+            antiTheft = !antiTheft;
+            document.getElementById('btnToggleAntiTheft').classList.toggle('active');
+            document.getElementById('txtAntiTheftState').innerText = antiTheft ? "Armed" : "Disabled";
+            document.getElementById('txtAntiTheftState').className = antiTheft ? "status-val status-badge warning" : "status-val status-badge danger";
+            speak("Anti theft alarm " + (antiTheft ? "armed" : "disabled"));
+        }
+
+        function simulateFindCrutch() {
+            speak("Crutch locating signal sent. Playing audio alert on crutch speaker.");
+            // emit short high pitched sound
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(2000, ctx.currentTime);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.5);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 1.5);
+            } catch(e){}
+        }
+
+        // Trigger SOS
+        function triggerSOS() {
+            sosActive = true;
+            document.getElementById('fallModal').style.display = 'none';
+            if (fallInterval) clearInterval(fallInterval);
+            
+            document.getElementById('sirenOverlay').style.display = 'block';
+            document.getElementById('sosStatusBadge').innerText = "EMERGENCY ACTIVE";
+            document.getElementById('sosStatusBadge').className = "status-badge danger";
+            document.getElementById('sosStatusText').innerText = "HELP IS ON THE WAY";
+            document.getElementById('btnSosSub').innerText = "CANCEL";
+
+            document.getElementById('valLedColor').innerText = "Red (Emergency SOS)";
+            document.getElementById('valLedColor').style.background = "var(--emergency-surface)";
+            document.getElementById('valLedColor').style.color = "var(--emergency)";
+
+            const dashBtn = document.getElementById('btnDashboardSos');
+            if (dashBtn) {
+                dashBtn.innerHTML = '<span class="material-symbols-rounded">check_circle</span> CANCEL SOS EMERGENCY';
+                dashBtn.style.backgroundColor = 'var(--success)';
+            }
+
+            speak("Emergency alert triggered. Loud alarm active. Sending location coordinates to caretakers.");
+            startSirenSound();
+        }
+
+        // Cancel SOS / Reset
+        function cancelSOS() {
+            resetTelemetry();
+            speak("Emergency alarm cancelled. System returned to normal monitoring.");
+        }
+
+        function toggleSos() {
+            if (sosActive) {
+                cancelSOS();
+            } else {
+                triggerSOS();
+            }
+        }
+
+        // Fall sensor simulation
+        function simulateFallEvent() {
+            fallCountdown = 10;
+            document.getElementById('countdownCircle').innerText = fallCountdown;
+            document.getElementById('fallModal').style.display = 'flex';
+            
+            speak("Warning: Sudden impact detected. Fall countdown active.");
+
+            if (fallInterval) clearInterval(fallInterval);
+            fallInterval = setInterval(() => {
+                fallCountdown--;
+                document.getElementById('countdownCircle').innerText = fallCountdown;
+                if (fallCountdown <= 0) {
+                    clearInterval(fallInterval);
+                    triggerSOS();
+                }
+            }, 1000);
+        }
+
+        function cancelFall() {
+            document.getElementById('fallModal').style.display = 'none';
+            if (fallInterval) clearInterval(fallInterval);
+            speak("Fall cancelled. Patient confirmed safe.");
+        }
+
+        // Simulate Theft Event
+        function simulateTheftEvent() {
+            if (!antiTheft) {
+                speak("Vibration detected, but anti theft is unarmed.");
+                return;
+            }
+            speak("Unauthorized crutch movement detected. Arming anti-theft siren.");
+            startSirenSound();
+            document.getElementById('sirenOverlay').style.display = 'block';
+            
+            // alert status
+            document.getElementById('valLedColor').innerText = "Red (Siren Alert)";
+            document.getElementById('valLedColor').style.background = "var(--emergency-surface)";
+            document.getElementById('valLedColor').style.color = "var(--emergency)";
+            
+            setTimeout(() => {
+                stopSirenSound();
+                document.getElementById('sirenOverlay').style.display = 'none';
+                resetTelemetry();
+            }, 5000);
+        }
+
+        // Demo scenarios
+        function runScenario(num) {
+            if (!demoMode) toggleDemoMode();
+
+            if (num === 1) {
+                // Obstacle Ahead
+                speak("Scenario 1: Vehicle detected 3 meters ahead. Danger level high.");
+                switchTab('navigation', document.querySelectorAll('.nav-btn')[1]);
+                
+                // Add specific vehicle blip
+                setTimeout(() => {
+                    simulatedBlips = [
+                        { angle: 0.1, distance: 0.5, label: 'Vehicle (3m)', color: 'var(--emergency)' }
+                    ];
+                }, 500);
+            } else if (num === 2) {
+                // Fall detected
+                simulateFallEvent();
+            } else if (num === 3) {
+                // Low Battery
+                speak("Scenario 3: Battery capacity dropped below safety threshold.");
+                crutchBattery = 10;
+                updateBatteryArc(crutchBattery);
+                document.getElementById('valLedColor').innerText = "Yellow (Low Battery)";
+                document.getElementById('valLedColor').style.background = "var(--warning-surface)";
+                document.getElementById('valLedColor').style.color = "var(--warning)";
+                document.getElementById('lblPowerSave').innerText = "Power Saving Mode";
+                document.getElementById('lblPowerSave').className = "status-badge danger";
+                document.getElementById('lblLedCons').innerText = "10%";
+                document.getElementById('fillLedCons').style.width = "10%";
+            } else if (num === 4) {
+                // Immediate SOS
+                triggerSOS();
+            }
+        }
+
+        // ── Navigation Destination Map Canvas ─────────────────────
+        let mapCanvas = null;
+        let mapCtx = null;
+        const mapCoords = {
+            'Current Location': { x: 160, y: 220 },
+            'Home': { x: 80, y: 80 },
+            'Hospital': { x: 260, y: 70 },
+            'Bus Stop': { x: 200, y: 290 }
+        };
+
+        function initMapCanvas() {
+            mapCanvas = document.getElementById('mapCanvas');
+            if (!mapCanvas) return;
+            mapCtx = mapCanvas.getContext('2d');
+            
+            // Fit to wrapper size
+            mapCanvas.width = mapCanvas.parentElement.clientWidth;
+            mapCanvas.height = 350;
+
+            drawMap();
+        }
+
+        function drawMap() {
+            if (!mapCtx) return;
+            const w = mapCanvas.width;
+            const h = mapCanvas.height;
+            mapCtx.clearRect(0,0,w,h);
+
+            // Draw futuristic grid background
+            mapCtx.strokeStyle = 'rgba(255,255,255,0.02)';
+            mapCtx.lineWidth = 1;
+            const gridSize = 25;
+            for(let x=0; x<w; x+=gridSize) {
+                mapCtx.beginPath(); mapCtx.moveTo(x,0); mapCtx.lineTo(x,h); mapCtx.stroke();
+            }
+            for(let y=0; y<h; y+=gridSize) {
+                mapCtx.beginPath(); mapCtx.moveTo(0,y); mapCtx.lineTo(w,y); mapCtx.stroke();
+            }
+
+            // Draw roads
+            mapCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+            mapCtx.lineWidth = 16;
+            mapCtx.lineCap = 'round';
+            mapCtx.lineJoin = 'round';
+            
+            mapCtx.beginPath();
+            mapCtx.moveTo(50, 80);
+            mapCtx.lineTo(290, 80);
+            mapCtx.lineTo(290, 240);
+            mapCtx.lineTo(160, 240);
+            mapCtx.lineTo(160, 310);
+            mapCtx.stroke();
+
+            mapCtx.beginPath();
+            mapCtx.moveTo(160, 80);
+            mapCtx.lineTo(160, 240);
+            mapCtx.stroke();
+
+            // Destination routes
+            if (mapLocation !== 'Current Location') {
+                mapCtx.strokeStyle = 'var(--primary)';
+                mapCtx.lineWidth = 4;
+                mapCtx.beginPath();
+                const start = mapCoords['Current Location'];
+                const dest = mapCoords[mapLocation];
+                mapCtx.moveTo(start.x, start.y);
+                mapCtx.lineTo(dest.x, dest.y);
+                mapCtx.stroke();
+            }
+
+            // Markers
+            for(const name in mapCoords) {
+                const pt = mapCoords[name];
+                
+                // Outer pulsator for current location
+                if (name === 'Current Location') {
+                    mapCtx.fillStyle = 'rgba(0, 102, 255, 0.2)';
+                    mapCtx.beginPath();
+                    mapCtx.arc(pt.x, pt.y, 16 + Math.sin(Date.now() * 0.005) * 4, 0, Math.PI*2);
+                    mapCtx.fill();
+                }
+
+                // Marker dot
+                mapCtx.fillStyle = name === 'Current Location' ? 'var(--primary)' : 
+                                    name === 'Hospital' ? 'var(--emergency)' : 
+                                    name === 'Home' ? 'var(--success)' : 'var(--warning)';
+                mapCtx.beginPath();
+                mapCtx.arc(pt.x, pt.y, 8, 0, Math.PI*2);
+                mapCtx.fill();
+
+                // Marker Label
+                mapCtx.fillStyle = '#FFFFFF';
+                mapCtx.font = 'bold 11px Outfit';
+                mapCtx.fillText(name, pt.x - 24, pt.y - 14);
+            }
+        }
+
+        function navigateTo(dest, btn) {
+            mapLocation = dest;
+            document.querySelectorAll('.dest-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.getElementById('mapLocLabel').innerText = "Navigating to " + dest;
+            speak("Route loaded. Direction: Turn right towards " + dest + ". Navigation assist active.");
+            
+            drawMap();
+        }
+
+        // ── Obstacle Radar Canvas ─────────────────────────────────
+        let radarCanvas = null;
+        let radarCtx = null;
+        let radarAngle = 0;
+        let simulatedBlips = [
+            { angle: 0.5, distance: 0.6, label: 'Wall (3.5m)', color: 'var(--warning)' },
+            { angle: -0.8, distance: 0.3, label: 'Pothole (1.2m)', color: 'var(--emergency)' },
+            { angle: 2.2, distance: 0.8, label: 'Person (5m)', color: 'var(--success)' }
+        ];
+
+        function initRadarCanvas() {
+            radarCanvas = document.getElementById('radarCanvas');
+            if (!radarCanvas) return;
+            radarCtx = radarCanvas.getContext('2d');
+        }
+
+        function animateRadar() {
+            if (!radarCtx) {
+                requestAnimationFrame(animateRadar);
+                return;
+            }
+            const w = radarCanvas.width;
+            const h = radarCanvas.height;
+            const center = w/2;
+            const radius = center - 10;
+
+            radarCtx.clearRect(0,0,w,h);
+
+            // Draw Concentric rings
+            radarCtx.strokeStyle = 'rgba(0, 208, 132, 0.15)';
+            radarCtx.lineWidth = 1;
+            for(let i=1; i<=4; i++) {
+                radarCtx.beginPath();
+                radarCtx.arc(center, center, radius * i/4, 0, Math.PI*2);
+                radarCtx.stroke();
+            }
+
+            // Draw sweeps angle line
+            radarCtx.strokeStyle = 'var(--secondary)';
+            radarCtx.lineWidth = 2;
+            radarCtx.beginPath();
+            radarCtx.moveTo(center, center);
+            radarCtx.lineTo(center + radius * Math.cos(radarAngle), center + radius * Math.sin(radarAngle));
+            radarCtx.stroke();
+
+            // Sweep trail
+            for(let i=0; i<20; i++) {
+                const trailAngle = radarAngle - (i * 0.03);
+                radarCtx.strokeStyle = `rgba(0, 208, 132, ${0.15 * (1 - i/20)})`;
+                radarCtx.beginPath();
+                radarCtx.moveTo(center, center);
+                radarCtx.lineTo(center + radius * Math.cos(trailAngle), center + radius * Math.sin(trailAngle));
+                radarCtx.stroke();
+            }
+
+            // Draw Blips
+            for(const blip of simulatedBlips) {
+                const bx = center + radius * blip.distance * Math.cos(blip.angle);
+                const by = center + radius * blip.distance * Math.sin(blip.angle);
+                
+                // Draw blip circles
+                radarCtx.fillStyle = blip.color;
+                radarCtx.beginPath();
+                radarCtx.arc(bx, by, 6, 0, Math.PI*2);
+                radarCtx.fill();
+
+                // Draw pulsing ring around blip
+                radarCtx.strokeStyle = blip.color;
+                radarCtx.lineWidth = 1;
+                radarCtx.beginPath();
+                radarCtx.arc(bx, by, 10 + Math.sin(Date.now() * 0.01) * 3, 0, Math.PI*2);
+                radarCtx.stroke();
+
+                // Label
+                radarCtx.fillStyle = '#FFFFFF';
+                radarCtx.font = '10px Inter';
+                radarCtx.fillText(blip.label, bx + 10, by + 4);
+            }
+
+            // Increment sweep angle
+            radarAngle += 0.02;
+            if (radarAngle > Math.PI*2) radarAngle = 0;
+
+            // Draw blip details in side container
+            const container = document.getElementById('obstacleContainer');
+            if (container && Date.now() % 30 === 0) { // Throttle rendering
+                container.innerHTML = '';
+                simulatedBlips.forEach(blip => {
+                    const status = blip.color === 'var(--emergency)' ? 'danger' : blip.color === 'var(--warning)' ? 'warning' : 'success';
+                    container.innerHTML += `
+                        <div class="obstacle-card">
+                            <div class="obstacle-info">
+                                <span class="material-symbols-rounded obstacle-icon">warning</span>
+                                <div class="obstacle-details">
+                                    <h4>${blip.label.split(' ')[0]} Detected</h4>
+                                    <p>Distance: ${blip.label.split('(')[1].replace(')', '')}</p>
+                                </div>
+                            </div>
+                            <span class="status-badge ${status}">${status === 'danger' ? 'High Threat' : status === 'warning' ? 'Medium Warning' : 'Safe Area'}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            requestAnimationFrame(animateRadar);
+        }
+
+        // ── ECG Heartbeat Canvas ──────────────────────────────────
+        let ecgCanvas = null;
+        let ecgCtx = null;
+        let ecgPoints = [];
+        let ecgX = 0;
+
+        function initEcgCanvas() {
+            ecgCanvas = document.getElementById('ecgCanvas');
+            if (!ecgCanvas) return;
+            ecgCtx = ecgCanvas.getContext('2d');
+            ecgCanvas.width = ecgCanvas.parentElement.clientWidth;
+            ecgCanvas.height = 160;
+            
+            // Pre-fill points
+            ecgPoints = new Array(Math.ceil(ecgCanvas.width)).fill(80);
+        }
+
+        function animateEcg() {
+            if (!ecgCtx) {
+                requestAnimationFrame(animateEcg);
+                return;
+            }
+            const w = ecgCanvas.width;
+            const h = ecgCanvas.height;
+            
+            ecgCtx.clearRect(0,0,w,h);
+            
+            // Draw grid lines
+            ecgCtx.strokeStyle = 'rgba(255,59,48,0.05)';
+            ecgCtx.lineWidth = 1;
+            for(let x=0; x<w; x+=20) {
+                ecgCtx.beginPath(); ecgCtx.moveTo(x,0); ecgCtx.lineTo(x,h); ecgCtx.stroke();
+            }
+            for(let y=0; y<h; y+=20) {
+                ecgCtx.beginPath(); ecgCtx.moveTo(0,y); ecgCtx.lineTo(w,y); ecgCtx.stroke();
+            }
+
+            // Shift and generate heart rate wave (morphology of PQRST complex)
+            ecgPoints.shift();
+            
+            let newValue = h/2; // Baseline
+            const cycle = Date.now() % 1000;
+            
+            if (cycle < 100) {
+                // P wave
+                newValue = h/2 - 10 * Math.sin((cycle/100) * Math.PI);
+            } else if (cycle >= 150 && cycle < 180) {
+                // Q wave
+                newValue = h/2 + 8 * ((cycle-150)/30);
+            } else if (cycle >= 180 && cycle < 220) {
+                // R wave (peak)
+                newValue = h/2 - 60 * Math.sin(((cycle-180)/40) * Math.PI) + 8;
+            } else if (cycle >= 220 && cycle < 250) {
+                // S wave
+                newValue = h/2 + 15 * Math.sin(((cycle-220)/30) * Math.PI);
+            } else if (cycle >= 350 && cycle < 480) {
+                // T wave
+                newValue = h/2 - 18 * Math.sin(((cycle-350)/130) * Math.PI);
+            }
+            
+            // Add slight noise
+            newValue += (Math.random() - 0.5) * 2;
+            ecgPoints.push(newValue);
+
+            // Draw line
+            ecgCtx.strokeStyle = 'var(--emergency)';
+            ecgCtx.lineWidth = 2.5;
+            ecgCtx.shadowColor = 'rgba(255, 59, 48, 0.4)';
+            ecgCtx.shadowBlur = 8;
+            ecgCtx.beginPath();
+            
+            ecgCtx.moveTo(0, ecgPoints[0]);
+            for(let i=1; i<ecgPoints.length; i++) {
+                ecgCtx.lineTo(i, ecgPoints[i]);
+            }
+            ecgCtx.stroke();
+            ecgCtx.shadowBlur = 0; // Reset shadow
+
+            requestAnimationFrame(animateEcg);
+        }
+
+        // Loop loops
+        window.addEventListener('load', () => {
+            initRadarCanvas();
+            initMapCanvas();
+            initEcgCanvas();
+            updateBatteryArc(crutchBattery);
+            
+            animateRadar();
+            animateEcg();
+            
+            // Auto size canvases on resize
+            window.addEventListener('resize', () => {
+                if (mapCanvas) {
+                    mapCanvas.width = mapCanvas.parentElement.clientWidth;
+                    drawMap();
+                }
+                if (ecgCanvas) {
+                    ecgCanvas.width = ecgCanvas.parentElement.clientWidth;
+                }
+            });
+
+            // Simulate sensor updates
+            setInterval(() => {
+                if (demoMode) return;
+                
+                // Random variation in steps
+                if (Math.random() > 0.6) {
+                    steps += Math.floor(Math.random() * 3);
+                    document.getElementById('lblSteps').innerText = steps.toLocaleString();
+                    document.getElementById('lblPiezoSteps').innerText = steps.toLocaleString();
+                    document.getElementById('lblDistance').innerText = (steps * 0.00065).toFixed(2) + " km";
+                    document.getElementById('lblCalories').innerText = Math.round(steps * 0.048) + " kcal";
+                    document.getElementById('lblPiezoEnergy').innerText = (steps * 0.0025).toFixed(1) + " Wh";
+                    
+                    // voltage fluctuation
+                    document.getElementById('lblPiezoPower').innerText = (9 + Math.random()*4).toFixed(1) + " V";
+                }
+
+                // Heart rate fluctuation
+                hr = 70 + Math.floor(Math.random() * 6) - 3;
+                document.getElementById('valHeartRate').innerText = hr + " BPM";
+                
+                // solar efficiency changes
+                const baseSolar = 320 + Math.floor(Math.random()*40);
+                document.getElementById('lblSolarPower').innerText = baseSolar + " mW";
+            }, 3000);
+        });
+
+    </script>
+</body>
+</html>
